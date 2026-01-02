@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoSmart Home - Fully Automatic Smart Home</title>
+    <style>
+        /* ===== BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark), #1a202c);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: var(--gray);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .auto-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        /* ===== LIVE STATUS ===== */
+        .live-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .status-card {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-icon {
+            font-size: 2.5rem;
+        }
+
+        .status-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .status-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .status-data {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            color: var(--gray);
+        }
+
+        .data-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .temp-value { color: #f97316; }
+        .motion-value { color: var(--secondary); }
+        .light-value { color: #fbbf24; }
+        .fan-value { color: var(--primary); }
+
+        /* ===== SENSOR VISUALIZATION ===== */
+        .sensor-room {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .room-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--light);
+            text-align: center;
+        }
+
+        .room-container {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Motion Sensor Visualization */
+        .motion-area {
+            position: absolute;
+            top: 50%;
+            left: 30%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .motion-dot {
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--secondary);
+            transition: all 0.5s ease;
+        }
+
+        /* Temperature Visualization */
+        .temp-area {
+            position: absolute;
+            top: 50%;
+            right: 30%;
+            transform: translate(50%, -50%);
+            width: 150px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .temp-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(0deg, #3b82f6, #ef4444);
+            transition: height 2s ease;
+        }
+
+        .temp-readout {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Device Indicators in Room */
+        .light-indicator {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            font-size: 3rem;
+            transition: all 0.5s ease;
+        }
+
+        .fan-indicator {
+            position: absolute;
+            top: 50px;
+            right: 50px;
+            font-size: 3rem;
+            transition: all 0.5s ease;
+        }
+
+        .device-status {
+            position: absolute;
+            top: 100px;
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-align: center;
+            width: 100px;
+        }
+
+        .light-status { left: 40px; }
+        .fan-status { right: 40px; }
+
+        /* ===== AUTOMATION LOG ===== */
+        .automation-log {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .log-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .log-container {
+            height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .log-entry {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .log-time {
+            color: var(--gray);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .log-message {
+            color: var(--light);
+            font-size: 1rem;
+        }
+
+        /* ===== SYSTEM INFO ===== */
+        .system-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .info-card {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .info-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .info-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .update-info {
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px var(--secondary); }
+            50% { box-shadow: 0 0 40px var(--secondary); }
+        }
+
+        .glowing {
+            animation: glow 2s infinite;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .live-status { grid-template-columns: 1fr; }
+            .room-container { height: 300px; }
+            .system-info { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .system-info { grid-template-columns: 1fr; }
+            .motion-area, .temp-area { transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🏠 AutoSmart Home</h1>
+            <p class="tagline">Fully Automatic Smart Home System - No Manual Controls Required</p>
+            <div class="auto-badge">🤖 100% AUTOMATIC | NO BUTTONS TO CLICK</div>
+        </header>
+
+        <!-- Live Status Section -->
+        <div class="live-status">
+            <!-- Motion Sensor Status -->
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-icon">👤</div>
+                    <div>
+                        <div class="status-title">Motion Sensor</div>
+                        <div class="status-description">Controls Living Room Light Automatically</div>
+                    </div>
+                </div>
+                <div class="status-data">
+                    <div class="data-row">
+                        <span class="data-label">Current Status:</span>
+                        <span class="data-value motion-value" id="motionStatus">No Motion</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Sensitivity:</span>
+                        <span class="data-value">High</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Last Triggered:</span>
+                        <span class="data-value" id="lastMotion">2 min ago</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature Sensor Status -->
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-icon">🌡️</div>
+                    <div>
+                        <div class="status-title">Temperature Sensor</div>
+                        <div class="status-description">Controls Ceiling Fan Automatically</div>
+                    </div>
+                </div>
+                <div class="status-data">
+                    <div class="data-row">
+                        <span class="data-label">Current Temperature:</span>
+                        <span class="data-value temp-value" id="currentTemp">28°C</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Fan Threshold:</span>
+                        <span class="data-value">30°C</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Room Comfort:</span>
+                        <span class="data-value" id="comfortLevel">Comfortable</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="status-card">
+                <div class="status-header">
+                    <div class="status-icon">⚡</div>
+                    <div>
+                        <div class="status-title">System Automation</div>
+                        <div class="status-description">Active Rules & Energy Savings</div>
+                    </div>
+                </div>
+                <div class="status-data">
+                    <div class="data-row">
+                        <span class="data-label">Active Rules:</span>
+                        <span class="data-value">4</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Energy Saved:</span>
+                        <span class="data-value" id="energySaved">42%</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">System Uptime:</span>
+                        <span class="data-value" id="systemUptime">00:05:12</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sensor Visualization Room -->
+        <div class="sensor-room">
+            <h2 class="room-title">🏡 Smart Room Live Visualization</h2>
+            <div class="room-container">
+                <!-- Motion Sensor Area -->
+                <div class="motion-area">
+                    <div class="motion-dot" id="motionDot"></div>
+                </div>
+                
+                <!-- Temperature Area -->
+                <div class="temp-area">
+                    <div class="temp-fill" id="tempFill"></div>
+                    <div class="temp-readout" id="tempReadout">28°C</div>
+                </div>
+                
+                <!-- Light Indicator -->
+                <div class="light-indicator" id="lightIndicator">💡</div>
+                <div class="device-status light-status" id="lightDeviceStatus">OFF</div>
+                
+                <!-- Fan Indicator -->
+                <div class="fan-indicator" id="fanIndicator">🌀</div>
+                <div class="device-status fan-status" id="fanDeviceStatus">OFF</div>
+                
+                <!-- Room Labels -->
+                <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: var(--gray);">
+                    🤖 AI Automation Active | Everything Updates Automatically
+                </div>
+            </div>
+        </div>
+
+        <!-- Automation Log -->
+        <div class="automation-log">
+            <h2 class="room-title">📝 Live Automation Log</h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry">
+                    <div class="log-time">[12:00:00]</div>
+                    <div class="log-message">🟢 AutoSmart System initialized successfully</div>
+                </div>
+                <div class="log-entry">
+                    <div class="log-time">[12:00:01]</div>
+                    <div class="log-message">🤖 AI Automation engine started - All sensors active</div>
+                </div>
+                <div class="log-entry">
+                    <div class="log-time">[12:00:02]</div>
+                    <div class="log-message">⚡ Motion → Light: Connection established and active</div>
+                </div>
+                <div class="log-entry">
+                    <div class="log-time">[12:00:03]</div>
+                    <div class="log-message">🌡️ Temperature → Fan: Connection established and active</div>
+                </div>
+                <div class="log-entry">
+                    <div class="log-time">[12:00:04]</div>
+                    <div class="log-message">✅ All automation rules loaded - System is 100% automatic</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="system-info">
+            <div class="info-card">
+                <div class="info-icon">⚡</div>
+                <div class="info-title">Energy Efficiency</div>
+                <div class="info-value" id="efficiencyValue">42%</div>
+                <div class="info-description">Reduced consumption through smart automation</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-icon">🔄</div>
+                <div class="info-title">System Updates</div>
+                <div class="info-value" id="updateValue">Every 3s</div>
+                <div class="info-description">Real-time sensor monitoring and automation</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-icon">🤖</div>
+                <div class="info-title">AI Decisions</div>
+                <div class="info-value" id="decisionValue">24</div>
+                <div class="info-description">Automatic decisions made since startup</div>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-icon">🔒</div>
+                <div class="info-title">System Security</div>
+                <div class="info-value">100%</div>
+                <div class="info-description">Fully automated security protocols active</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>🏠 AutoSmart Home System - Fully Automatic Home Automation</p>
+            <p class="update-info">Next system update: <span id="nextUpdate">3 seconds</span> | Current time: <span id="currentTime">12:00:05</span></p>
+            <p style="margin-top: 10px; font-size: 0.9rem; color: var(--secondary);">
+                ⚡ Motion Sensor → Controls Light Automatically | 🌡️ Temperature Sensor → Controls Fan Automatically
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ===== SYSTEM STATE =====
+        const system = {
+            // Sensor States
+            motionDetected: false,
+            temperature: 28.0,
+            lightLevel: 45,
+            humidity: 65,
+            
+            // Device States
+            lightOn: false,
+            fanOn: false,
+            securityArmed: true,
+            
+            // Automation State
+            isNight: false,
+            lastMotionTime: Date.now() - 120000, // 2 minutes ago
+            systemStartTime: Date.now(),
+            aiDecisions: 0,
+            
+            // Timers
+            updateInterval: null,
+            motionTimeout: null,
+            tempFluctuation: null
+        };
+
+        // ===== DOM ELEMENTS =====
+        const elements = {
+            // Status Cards
+            motionStatus: document.getElementById('motionStatus'),
+            lastMotion: document.getElementById('lastMotion'),
+            currentTemp: document.getElementById('currentTemp'),
+            comfortLevel: document.getElementById('comfortLevel'),
+            energySaved: document.getElementById('energySaved'),
+            systemUptime: document.getElementById('systemUptime'),
+            
+            // Visualization
+            motionDot: document.getElementById('motionDot'),
+            tempFill: document.getElementById('tempFill'),
+            tempReadout: document.getElementById('tempReadout'),
+            lightIndicator: document.getElementById('lightIndicator'),
+            fanIndicator: document.getElementById('fanIndicator'),
+            lightDeviceStatus: document.getElementById('lightDeviceStatus'),
+            fanDeviceStatus: document.getElementById('fanDeviceStatus'),
+            
+            // Log
+            logContainer: document.getElementById('logContainer'),
+            
+            // System Info
+            efficiencyValue: document.getElementById('efficiencyValue'),
+            updateValue: document.getElementById('updateValue'),
+            decisionValue: document.getElementById('decisionValue'),
+            
+            // Footer
+            nextUpdate: document.getElementById('nextUpdate'),
+            currentTime: document.getElementById('currentTime')
+        };
+
+        // ===== INITIALIZATION =====
+        function initializeSystem() {
+            addLog('🟢 AutoSmart System initialized successfully');
+            addLog('🤖 AI Automation engine started - All sensors active');
+            addLog('⚡ Motion → Light: Connection established and active');
+            addLog('🌡️ Temperature → Fan: Connection established and active');
+            addLog('✅ All automation rules loaded - System is 100% automatic');
+            
+            // Start automatic system
+            startAutomaticOperations();
+            
+            // Update time display
+            updateTimeDisplay();
+            setInterval(updateTimeDisplay, 1000);
+            
+            // Update uptime
+            updateUptimeDisplay();
+            setInterval(updateUptimeDisplay, 1000);
+            
+            // Add initial activity
+            setTimeout(() => {
+                simulateInitialActivity();
+            }, 2000);
+        }
+
+        // ===== AUTOMATIC OPERATIONS =====
+        function startAutomaticOperations() {
+            // Clear any existing intervals
+            if (system.updateInterval) {
+                clearInterval(system.updateInterval);
+            }
+            
+            // Start automatic update cycle (every 3 seconds)
+            system.updateInterval = setInterval(() => {
+                runAutomationCycle();
+            }, 3000);
+            
+            // Start temperature fluctuations (random changes)
+            system.tempFluctuation = setInterval(() => {
+                fluctuateTemperature();
+            }, 10000); // Every 10 seconds
+            
+            // Start random motion events
+            setInterval(() => {
+                simulateRandomMotion();
+            }, 15000); // Every 15 seconds
+        }
+
+        function runAutomationCycle() {
+            // 1. Update sensor states
+            updateSensorStates();
+            
+            // 2. Apply automation rules
+            applyAutomationRules();
+            
+            // 3. Update all displays
+            updateAllDisplays();
+            
+            // 4. Update next update counter
+            updateNextUpdateCounter();
+        }
+
+        // ===== SENSOR SIMULATION =====
+        function updateSensorStates() {
+            // Update time since last motion
+            const timeSinceMotion = Date.now() - system.lastMotionTime;
+            const minutes = Math.floor(timeSinceMotion / 60000);
+            elements.lastMotion.textContent = `${minutes} min ago`;
+            
+            // Update comfort level based on temperature
+            if (system.temperature < 20) {
+                elements.comfortLevel.textContent = 'Cool';
+            } else if (system.temperature > 30) {
+                elements.comfortLevel.textContent = 'Warm';
+            } else {
+                elements.comfortLevel.textContent = 'Comfortable';
+            }
+            
+            // Simulate day/night cycle
+            const hour = new Date().getHours();
+            system.isNight = hour >= 20 || hour < 6;
+        }
+
+        function fluctuateTemperature() {
+            // Random temperature fluctuation (-0.5 to +0.5 degrees)
+            const change = (Math.random() - 0.5) * 1;
+            system.temperature = Math.max(18, Math.min(35, system.temperature + change));
+            system.temperature = Math.round(system.temperature * 10) / 10;
+            
+            // Occasionally log significant temperature changes
+            if (Math.abs(change) > 0.3) {
+                addLog(`🌡️ Temperature changed to ${system.temperature}°C`);
+            }
+        }
+
+        function simulateRandomMotion() {
+            // 40% chance of random motion event
+            if (Math.random() < 0.4 && !system.motionDetected) {
+                triggerMotion();
+            }
+        }
+
+        function simulateInitialActivity() {
+            // Initial motion after startup
+            setTimeout(() => {
+                triggerMotion();
+                addLog('👤 Initial motion detected in living room');
+            }, 3000);
+            
+            // Temperature rise after startup
+            setTimeout(() => {
+                system.temperature = 31.2;
+                addLog('🌡️ Temperature rising to 31.2°C');
+            }, 8000);
+        }
+
+        function triggerMotion() {
+            system.motionDetected = true;
+            system.lastMotionTime = Date.now();
+            system.aiDecisions++;
+            
+            // Clear any existing motion timeout
+            if (system.motionTimeout) {
+                clearTimeout(system.motionTimeout);
+            }
+            
+            // Set motion to clear after random time (8-15 seconds)
+            const motionDuration = 8000 + Math.random() * 7000;
+            system.motionTimeout = setTimeout(() => {
+                system.motionDetected = false;
+                addLog('🚫 Motion cleared - No movement detected');
+            }, motionDuration);
+            
+            addLog('👤 Motion detected in living room');
+        }
+
+        // ===== AUTOMATION RULES =====
+        function applyAutomationRules() {
+            // Rule 1: Motion Sensor → Light
+            applyMotionToLightRule();
+            
+            // Rule 2: Temperature Sensor → Fan
+            applyTemperatureToFanRule();
+            
+            // Rule 3: Night Mode → Adjust light sensitivity
+            applyNightModeRule();
+            
+            // Rule 4: Inactivity → Energy saving
+            applyInactivityRule();
+        }
+
+        function applyMotionToLightRule() {
+            // If motion detected AND light level is low → Turn ON light
+            // If no motion for 1 minute → Turn OFF light
+            const shouldLightBeOn = system.motionDetected && system.lightLevel < 60;
+            
+            if (shouldLightBeOn !== system.lightOn) {
+                system.lightOn = shouldLightBeOn;
+                system.aiDecisions++;
+                
+                if (shouldLightBeOn) {
+                    addLog('💡 Light turned ON automatically (Motion + Low light)');
+                } else {
+                    addLog('💡 Light turned OFF automatically (No motion)');
+                }
+            }
+        }
+
+        function applyTemperatureToFanRule() {
+            // If temperature > 30°C → Turn ON fan
+            // If temperature < 28°C → Turn OFF fan
+            let shouldFanBeOn = system.fanOn;
+            
+            if (system.temperature > 30) {
+                shouldFanBeOn = true;
+            } else if (system.temperature < 28) {
+                shouldFanBeOn = false;
+            }
+            
+            if (shouldFanBeOn !== system.fanOn) {
+                system.fanOn = shouldFanBeOn;
+                system.aiDecisions++;
+                
+                if (shouldFanBeOn) {
+                    addLog(`🌀 Fan turned ON automatically (Temperature: ${system.temperature}°C)`);
+                } else {
+                    addLog(`🌀 Fan turned OFF automatically (Temperature: ${system.temperature}°C)`);
+                }
+            }
+        }
+
+        function applyNightModeRule() {
+            // At night, increase light sensitivity (lower threshold)
+            if (system.isNight && system.lightLevel < 70 && system.motionDetected && !system.lightOn) {
+                system.lightOn = true;
+                system.aiDecisions++;
+                addLog('🌙 Night mode: Light sensitivity increased');
+            }
+        }
+
+        function applyInactivityRule() {
+            // If no motion for 30 minutes, ensure devices are off
+            const timeSinceMotion = Date.now() - system.lastMotionTime;
+            const thirtyMinutes = 30 * 60 * 1000;
+            
+            if (timeSinceMotion > thirtyMinutes && (system.lightOn || system.fanOn)) {
+                system.lightOn = false;
+                system.fanOn = false;
+                system.aiDecisions += 2;
+                addLog('⏰ Energy saving: All devices OFF after 30 min inactivity');
+            }
+        }
+
+        // ===== DISPLAY UPDATES =====
+        function updateAllDisplays() {
+            updateSensorDisplays();
+            updateDeviceDisplays();
+            updateEnergyEfficiency();
+            updateAIStats();
+        }
+
+        function updateSensorDisplays() {
+            // Motion Sensor
+            elements.motionStatus.textContent = system.motionDetected ? 'Motion Detected' : 'No Motion';
+            elements.motionStatus.className = `data-value ${system.motionDetected ? 'motion-value' : ''}`;
+            
+            // Motion dot visualization
+            elements.motionDot.style.opacity = system.motionDetected ? '1' : '0.3';
+            elements.motionDot.style.transform = system.motionDetected ? 'scale(1.2)' : 'scale(1)';
+            elements.motionDot.classList.toggle('glowing', system.motionDetected);
+            
+            // Temperature
+            elements.currentTemp.textContent = `${system.temperature}°C`;
+            elements.tempReadout.textContent = `${system.temperature}°C`;
+            
+            // Temperature gauge
+            const tempPercent = ((system.temperature - 18) / (35 - 18)) * 100;
+            elements.tempFill.style.height = `${Math.min(100, Math.max(0, tempPercent))}%`;
+            
+            // Update gauge color based on temperature
+            if (system.temperature > 30) {
+                elements.tempFill.style.background = 'linear-gradient(0deg, #ef4444, #f97316)';
+            } else if (system.temperature > 25) {
+                elements.tempFill.style.background = 'linear-gradient(0deg, #f97316, #fbbf24)';
+            } else {
+                elements.tempFill.style.background = 'linear-gradient(0deg, #3b82f6, #60a5fa)';
+            }
+        }
+
+        function updateDeviceDisplays() {
+            // Light
+            elements.lightIndicator.style.opacity = system.lightOn ? '1' : '0.4';
+            elements.lightIndicator.style.filter = system.lightOn ? 'drop-shadow(0 0 15px #fbbf24)' : 'none';
+            elements.lightDeviceStatus.textContent = system.lightOn ? 'ON' : 'OFF';
+            elements.lightDeviceStatus.style.color = system.lightOn ? '#fbbf24' : 'var(--gray)';
+            
+            // Fan
+            elements.fanIndicator.style.opacity = system.fanOn ? '1' : '0.4';
+            elements.fanIndicator.style.animation = system.fanOn ? 'spin 2s linear infinite' : 'none';
+            elements.fanDeviceStatus.textContent = system.fanOn ? 'ON' : 'OFF';
+            elements.fanDeviceStatus.style.color = system.fanOn ? 'var(--primary)' : 'var(--gray)';
+            
+            // Add spin animation for fan
+            if (system.fanOn && !document.getElementById('fanSpinStyle')) {
+                const style = document.createElement('style');
+                style.id = 'fanSpinStyle';
+                style.textContent = `
+                    @keyframes spin {
+                        from { transform: rotate(0deg); }
+                        to { transform: rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        function updateEnergyEfficiency() {
+            // Calculate energy savings based on automation
+            let savings = 35; // Base savings
+            
+            if (!system.lightOn) savings += 15;
+            if (!system.fanOn) savings += 10;
+            if (!system.motionDetected) savings += 5;
+            if (system.isNight) savings += 8;
+            
+            const efficiency = Math.min(65, savings);
+            elements.efficiencyValue.textContent = `${efficiency}%`;
+            elements.energySaved.textContent = `${efficiency}%`;
+        }
+
+        function updateAIStats() {
+            elements.decisionValue.textContent = system.aiDecisions;
+        }
+
+        function updateTimeDisplay() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            elements.currentTime.textContent = timeString;
+        }
+
+        function updateUptimeDisplay() {
+            const uptimeMs = Date.now() - system.systemStartTime;
+            const hours = Math.floor(uptimeMs / 3600000);
+            const minutes = Math.floor((uptimeMs % 3600000) / 60000);
+            const seconds = Math.floor((uptimeMs % 60000) / 1000);
+            
+            elements.systemUptime.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateNextUpdateCounter() {
+            let count = 3;
+            const countdown = setInterval(() => {
+                elements.nextUpdate.textContent = `${count} seconds`;
+                count--;
+                
+                if (count < 0) {
+                    clearInterval(countdown);
+                    elements.nextUpdate.textContent = 'Updating...';
+                }
+            }, 1000);
+        }
+
+        // ===== LOG SYSTEM =====
+        function addLog(message) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry fade-in';
+            logEntry.innerHTML = `
+                <div class="log-time">[${timeString}]</div>
+                <div class="log-message">${message}</div>
+            `;
+            
+            elements.logContainer.appendChild(logEntry);
+            
+            // Keep only last 20 entries
+            const entries = elements.logContainer.querySelectorAll('.log-entry');
+            if (entries.length > 20) {
+                entries[0].remove();
+            }
+            
+            // Auto-scroll to bottom
+            elements.logContainer.scrollTop = elements.logContainer.scrollHeight;
+        }
+
+        // ===== START THE SYSTEM =====
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeSystem();
+        });
+    </script>
+</body>
+</html>
